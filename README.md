@@ -34,7 +34,7 @@ export SERIAL_BAUD_RATE=9600
 export TWILIO_ACCOUNT_SID='<Twilio account SID>'
 export TWILIO_AUTH_TOKEN='<Twilio auth token>'
 export TWILIO_NUMBER='[REDACTED]'
-export SMS_RECIPIENTS='+16025551212,+16025550000'
+export SMS_RECIPIENTS=''
 
 python3 newMaster.py
 ```
