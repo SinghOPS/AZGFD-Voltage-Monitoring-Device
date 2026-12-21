@@ -74,16 +74,24 @@ if __name__ == '__main__':
 			#start = datetime.now()
 
 			# Add defaults
-			voltage = ser.readline().decode('utf-8').rstrip()
+			voltage = ser.readline().decode('utf-8', errors='replace').rstrip()
 			print(voltage + " Volts")
 			
 			ser.write(b'FREQ?\n')
-			freq = ser.readline().decode('utf-8').rstrip()
+			freq = ser.readline().decode('utf-8', errors='replace').rstrip()
 			print(freq + " Hz")
+
+			try:
+				voltage_value = float(voltage)
+				freq_value = float(freq)
+			except ValueError:
+				print("Invalid serial measurement; skipping this sample.")
+				time.sleep(1)
+				continue
 			
 			
 			# voltage too high
-			if (float(voltage) > MAX_VOLTS):
+			if (voltage_value > MAX_VOLTS):
 				
 				outOfBoundsV += 1
 				readError += 1
@@ -95,17 +103,17 @@ if __name__ == '__main__':
 					
 					message = emailContent
 
-					for recipient_numbers in recipient_numbers:
+					for recipient_number in recipient_numbers:
 						m = client.messages.create(
-        								to=recipient_numbers,
-        								from_=twilio_number,
-        								body=message
-										)
-						print('Message sent to', recipient_numbers, 'with SID:', m.sid, '\n')
+							to=recipient_number,
+							from_=twilio_number,
+							body=message
+						)
+						print('Message sent to', recipient_number, 'with SID:', m.sid, '\n')
 					outOfBoundsV = 0
 						
 			# voltage too low
-			elif (float(voltage) < MIN_VOLTS):
+			elif (voltage_value < MIN_VOLTS):
 				
 				outOfBoundsV += 1
 				readError += 1
@@ -117,18 +125,18 @@ if __name__ == '__main__':
 
 					message = emailContent
 
-					for recipient_numbers in recipient_numbers:
+					for recipient_number in recipient_numbers:
 						m = client.messages.create(
-        								to=recipient_numbers,
-        								from_=twilio_number,
-        								body=message
-										)
-						print('Message sent to', recipient_numbers, 'with SID:', m.sid, '\n')
+							to=recipient_number,
+							from_=twilio_number,
+							body=message
+						)
+						print('Message sent to', recipient_number, 'with SID:', m.sid, '\n')
 					
 					outOfBoundsV = 0
 					
 			# Frequency too high
-			if (float(freq) > MAX_FREQ):
+			if (freq_value > MAX_FREQ):
 				
 				outOfBoundsF += 1
 				readError += 1
@@ -140,18 +148,18 @@ if __name__ == '__main__':
 
 					message = emailContent
 
-					for recipient_numbers in recipient_numbers:
+					for recipient_number in recipient_numbers:
 						m = client.messages.create(
-        								to=recipient_numbers,
-        								from_=twilio_number,
-        								body=message
-										)
-						print('Message sent to', recipient_numbers, 'with SID:', m.sid, '\n')
+							to=recipient_number,
+							from_=twilio_number,
+							body=message
+						)
+						print('Message sent to', recipient_number, 'with SID:', m.sid, '\n')
 					
 					outOfBoundsF = 0
 				
 			# Frequency too low
-			elif (float(freq) < MIN_FREQ):
+			elif (freq_value < MIN_FREQ):
 				
 				outOfBoundsF += 1
 				readError += 1
@@ -162,13 +170,13 @@ if __name__ == '__main__':
 					emailContent = "".join(("Frequency critically low: ", freq, " Hz. Measurement taken at ", dt))
 
 					message = emailContent
-					for recipient_numbers in recipient_numbers:
+					for recipient_number in recipient_numbers:
 						m = client.messages.create(
-        								to=recipient_numbers,
-        								from_=twilio_number,
-        								body=message
-										)
-						print('Message sent to', recipient_numbers, 'with SID:', m.sid, '\n')
+							to=recipient_number,
+							from_=twilio_number,
+							body=message
+						)
+						print('Message sent to', recipient_number, 'with SID:', m.sid, '\n')
 					
 					outOfBoundsF = 0
 			

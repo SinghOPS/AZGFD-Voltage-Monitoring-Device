@@ -98,16 +98,24 @@ if __name__ == '__main__':
 			startT = time.time()
 
 			# Add defaults
-			voltage = ser.readline().decode('utf-8').rstrip()
+			voltage = ser.readline().decode('utf-8', errors='replace').rstrip()
 			print(voltage + " Volts")
 			
 			ser.write(b'FREQ?\n')
-			freq = ser.readline().decode('utf-8').rstrip()
+			freq = ser.readline().decode('utf-8', errors='replace').rstrip()
 			print(freq + " Hz")
+
+			try:
+				voltage_value = float(voltage)
+				freq_value = float(freq)
+			except ValueError:
+				print("Invalid serial measurement; skipping this sample.")
+				time.sleep(1)
+				continue
 			
 			
 			# voltage too high
-			if ((float(voltage) > MAX_VOLTS) and (textSent == False)):
+			if ((voltage_value > MAX_VOLTS) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Voltage critically high: " + voltage + " volts. Measurement taken at " + dt
@@ -124,7 +132,7 @@ if __name__ == '__main__':
 				textSendTime = time.time()
 						
 			# voltage too low
-			elif ((float(voltage) < MIN_VOLTS) and (textSent == False)):
+			elif ((voltage_value < MIN_VOLTS) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Voltage critically low: " + voltage + " volts. Measurement taken at " + dt
@@ -141,7 +149,7 @@ if __name__ == '__main__':
 				textSendTime = time.time()
 					
 			# Frequency too high
-			if ((float(freq) > MAX_FREQ) and (textSent == False)):
+			if ((freq_value > MAX_FREQ) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Frequency critically high: " + freq + " hertz. Measurement taken at " + dt
@@ -158,7 +166,7 @@ if __name__ == '__main__':
 				textSendTime = time.time()
 				
 			# Frequency too low
-			elif ((float(freq) < MIN_FREQ) and (textSent == False)):
+			elif ((freq_value < MIN_FREQ) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Frequency critically low: " + freq + " hertz. Measurement taken at " + dt
