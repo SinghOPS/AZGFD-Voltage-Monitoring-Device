@@ -1,26 +1,21 @@
-import serial, time, smtplib, csv, socket, os, sys
-import requests, json, urllib
+import serial, time, os
 from twilio.rest import Client
 from datetime import datetime
 from gpiozero import CPUTemperature
 
-#recovery code
-#ZQ88RXE9XALRN4SNNFK3HEAR
-#Email stuff
-
-SMTP_SERVER = 'smtp.gmail.com'              #Email Server (don't change!)
-SMTP_PORT = 587                             #Server Port (don't change!)
-GMAIL_USERNAME = 'voltmeterazgfd@gmail.com' #change this to match your gmail account
-GMAIL_PASSWORD = '[REDACTED]'             #change this to match your gmail password
-emailSubject = "SMS Alert"
-
 # Message using twilio
-account_sid = '[REDACTED]'
-auth_token = '[REDACTED]'
+account_sid = os.getenv('TWILIO_ACCOUNT_SID')
+auth_token = os.getenv('TWILIO_AUTH_TOKEN')
 
 # Twilio phone number and recipient phone number
-twilio_number = '[REDACTED]' # Your Twilio phone number
-recipient_numbers = [] # Recipient's phone number
+twilio_number = os.getenv('TWILIO_NUMBER')
+recipient_numbers = []
+
+if not account_sid or not auth_token or not twilio_number or not recipient_numbers:
+	raise RuntimeError(
+		'Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_NUMBER, '
+		'and SMS_RECIPIENTS before starting masterPi.py.'
+	)
 
 # Store the mesasges that we want to send
 message = 'Hi'
@@ -51,7 +46,11 @@ if __name__ == '__main__':
 	# Arduino connection through USB port 
 	while True:
 		try:
-			ser = serial.Serial('/dev/ttyACM0', 9600, timeout=1)
+			ser = serial.Serial(
+				os.getenv('SERIAL_PORT', '/dev/ttyACM0'),
+				int(os.getenv('SERIAL_BAUD_RATE', '9600')),
+				timeout=1
+			)
 			ser.reset_input_buffer()
 			break
 			

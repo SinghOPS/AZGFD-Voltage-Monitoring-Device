@@ -1,3 +1,4 @@
-https://www.twilio.com/docs/twilio-cli/getting-started/install#:~:text=browser%2C%20download%20the-,latest%20.deb%20file,-.
-twilio recovery code:
-[REDACTED]
+Twilio CLI installation:
+https://www.twilio.com/docs/twilio-cli/getting-started/install
+
+Recovery codes and account credentials must not be stored in this repository.
