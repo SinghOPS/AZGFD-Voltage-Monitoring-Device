@@ -1,26 +1,21 @@
-import serial, time, smtplib, csv, socket, os, sys
-import requests, json, urllib
+import serial, time, os
 from twilio.rest import Client
 from datetime import datetime
 from gpiozero import CPUTemperature
 
-#Email stuff
-
-SMTP_SERVER = 'smtp.gmail.com'              #Email Server (don't change!)
-SMTP_PORT = 587                             #Server Port (don't change!)
-GMAIL_USERNAME = 'voltmeterazgfd@gmail.com' #change this to match your gmail account
-GMAIL_PASSWORD = '[REDACTED]'             #change this to match your gmail password
-emailSubject = "SMS Alert"
-
 # Message using twilio
-account_sid = '[REDACTED]'
-auth_token = '[REDACTED]'
+account_sid = os.getenv('TWILIO_ACCOUNT_SID')
+auth_token = os.getenv('TWILIO_AUTH_TOKEN')
 
 # Twilio phone number and recipient phone number
-twilio_number = '[REDACTED]' # Your Twilio phone numbedfr
-recipient_numbers = []#,'[REDACTED_PHONE]'] # Recipient's phone number
-#'[REDACTED_PHONE]'  harwinders number?
-# Store the mesasges that we want to send
+twilio_number = os.getenv('TWILIO_NUMBER')
+recipient_numbers = []
+
+if not account_sid or not auth_token or not twilio_number or not recipient_numbers:
+	raise RuntimeError(
+		'Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_NUMBER, '
+		'and SMS_RECIPIENTS before starting newMaster.py.'
+	)
 
 client = Client(account_sid, auth_token)
 
@@ -57,7 +52,11 @@ if __name__ == '__main__':
 	# Arduino connection through USB port 
 	while True:
 		try:
-			ser = serial.Serial('/dev/ttyACM0', 19200, timeout=1)
+			ser = serial.Serial(
+				os.getenv('SERIAL_PORT', '/dev/ttyACM0'),
+				int(os.getenv('SERIAL_BAUD_RATE', '9600')),
+				timeout=1
+			)
 			ser.reset_input_buffer()
 			break
 			
@@ -99,16 +98,24 @@ if __name__ == '__main__':
 			startT = time.time()
 
 			# Add defaults
-			voltage = ser.readline().decode('utf-8').rstrip()
+			voltage = ser.readline().decode('utf-8', errors='replace').rstrip()
 			print(voltage + " Volts")
 			
 			ser.write(b'FREQ?\n')
-			freq = ser.readline().decode('utf-8').rstrip()
+			freq = ser.readline().decode('utf-8', errors='replace').rstrip()
 			print(freq + " Hz")
+
+			try:
+				voltage_value = float(voltage)
+				freq_value = float(freq)
+			except ValueError:
+				print("Invalid serial measurement; skipping this sample.")
+				time.sleep(1)
+				continue
 			
 			
 			# voltage too high
-			if ((float(voltage) > MAX_VOLTS) and (textSent == False)):
+			if ((voltage_value > MAX_VOLTS) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Voltage critically high: " + voltage + " volts. Measurement taken at " + dt
@@ -125,7 +132,7 @@ if __name__ == '__main__':
 				textSendTime = time.time()
 						
 			# voltage too low
-			elif ((float(voltage) < MIN_VOLTS) and (textSent == False)):
+			elif ((voltage_value < MIN_VOLTS) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Voltage critically low: " + voltage + " volts. Measurement taken at " + dt
@@ -142,7 +149,7 @@ if __name__ == '__main__':
 				textSendTime = time.time()
 					
 			# Frequency too high
-			if ((float(freq) > MAX_FREQ) and (textSent == False)):
+			if ((freq_value > MAX_FREQ) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Frequency critically high: " + freq + " hertz. Measurement taken at " + dt
@@ -159,7 +166,7 @@ if __name__ == '__main__':
 				textSendTime = time.time()
 				
 			# Frequency too low
-			elif ((float(freq) < MIN_FREQ) and (textSent == False)):
+			elif ((freq_value < MIN_FREQ) and (textSent == False)):
 				dt = getDateTime()
 					
 				message = "Frequency critically low: " + freq + " hertz. Measurement taken at " + dt
